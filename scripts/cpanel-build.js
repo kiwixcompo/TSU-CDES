@@ -45,12 +45,20 @@ try {
       fs.cpSync(src, dest, { recursive: true, force: true });
     }
 
-    fs.rmSync(outDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(outDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (e) {
+      console.warn('-> Note: Could not remove temporary "out" folder (locked by Windows), continuing...');
+    }
   }
 
   const nextDir = path.join(rootDir, '.next');
   if (fs.existsSync(nextDir)) {
-    fs.rmSync(nextDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(nextDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (e) {
+      console.warn('-> Note: Could not remove temporary ".next" folder (locked by Windows), continuing...');
+    }
   }
 
   console.log('\n✅ STATIC BUILD COMPLETE!');
