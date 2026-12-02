@@ -39,6 +39,10 @@ export default function AdminPage() {
     }
   }, []);
 
+  useEffect(() => {
+    setEditContent(content);
+  }, [content]);
+
   if (!isHydrated) return null;
 
   const handleLogin = (e: React.FormEvent) => {
@@ -261,22 +265,38 @@ export default function AdminPage() {
                   <ImageUpload
                     label="Logo Image"
                     value={editContent.logoImage}
-                    onChange={(val) => setEditContent({ ...editContent, logoImage: val })}
+                    maxDimension={512}
+                    onChange={(val) => {
+                      setEditContent((prev) => ({ ...prev, logoImage: val }));
+                      updateContent({ logoImage: val });
+                    }}
                   />
                   <ImageUpload
                     label="Banner Image"
                     value={editContent.bannerImage}
-                    onChange={(val) => setEditContent({ ...editContent, bannerImage: val })}
+                    maxDimension={1600}
+                    onChange={(val) => {
+                      setEditContent((prev) => ({ ...prev, bannerImage: val }));
+                      updateContent({ bannerImage: val });
+                    }}
                   />
                   <ImageUpload
                     label="VC Image"
                     value={editContent.vcImage}
-                    onChange={(val) => setEditContent({ ...editContent, vcImage: val })}
+                    maxDimension={800}
+                    onChange={(val) => {
+                      setEditContent((prev) => ({ ...prev, vcImage: val }));
+                      updateContent({ vcImage: val });
+                    }}
                   />
                   <ImageUpload
                     label="Director Image"
                     value={editContent.directorImage}
-                    onChange={(val) => setEditContent({ ...editContent, directorImage: val })}
+                    maxDimension={800}
+                    onChange={(val) => {
+                      setEditContent((prev) => ({ ...prev, directorImage: val }));
+                      updateContent({ directorImage: val });
+                    }}
                   />
                 </div>
               </div>
@@ -324,6 +344,7 @@ export default function AdminPage() {
                     <ImageUpload
                       label="Staff Image"
                       value={newStaff.image || ''}
+                      maxDimension={800}
                       onChange={(val) => setNewStaff({ ...newStaff, image: val })}
                     />
                   </div>
@@ -416,6 +437,7 @@ export default function AdminPage() {
                     <ImageUpload
                       label="Event Image (Optional)"
                       value={newEvent.image || ''}
+                      maxDimension={1200}
                       onChange={(val) => setNewEvent({ ...newEvent, image: val })}
                     />
                   </div>

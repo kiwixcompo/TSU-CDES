@@ -1,6 +1,7 @@
 node_modules/
 .next/
 bkp/
+data/
 coverage/
 .DS_Store
 *.log

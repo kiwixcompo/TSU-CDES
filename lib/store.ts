@@ -33,6 +33,7 @@ export interface SiteContent {
 
 interface AppState {
   content: SiteContent;
+  setServerContent: (serverContent: Partial<SiteContent>) => void;
   updateContent: (newContent: Partial<SiteContent>) => void;
   addStaff: (staff: Staff) => void;
   updateStaff: (id: string, staff: Partial<Staff>) => void;
@@ -40,6 +41,28 @@ interface AppState {
   addEvent: (event: Event) => void;
   updateEvent: (id: string, event: Partial<Event>) => void;
   deleteEvent: (id: string) => void;
+}
+
+export function getApiContentUrl(): string {
+  if (typeof window === 'undefined') return './api-content.php';
+  const p = window.location.pathname;
+  if (p.includes('/admin') || p.includes('/events')) {
+    return '../api-content.php';
+  }
+  return './api-content.php';
+}
+
+async function persistToServer(content: SiteContent) {
+  if (typeof window === 'undefined') return;
+  try {
+    await fetch(getApiContentUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    });
+  } catch {
+    // Fallback gracefully to localStorage when running without PHP
+  }
 }
 
 const initialContent: SiteContent = {
@@ -82,33 +105,62 @@ export const useStore = create<AppState>()(
   persist(
     (set) => ({
       content: initialContent,
-      updateContent: (newContent) => set((state) => ({ content: { ...state.content, ...newContent } })),
-      addStaff: (staff) => set((state) => ({ content: { ...state.content, staff: [...state.content.staff, staff] } })),
-      updateStaff: (id, updatedStaff) => set((state) => ({
-        content: {
-          ...state.content,
-          staff: state.content.staff.map(s => s.id === id ? { ...s, ...updatedStaff } : s)
-        }
-      })),
-      deleteStaff: (id) => set((state) => ({
-        content: {
-          ...state.content,
-          staff: state.content.staff.filter(s => s.id !== id)
-        }
-      })),
-      addEvent: (event) => set((state) => ({ content: { ...state.content, events: [...state.content.events, event] } })),
-      updateEvent: (id, updatedEvent) => set((state) => ({
-        content: {
-          ...state.content,
-          events: state.content.events.map(e => e.id === id ? { ...e, ...updatedEvent } : e)
-        }
-      })),
-      deleteEvent: (id) => set((state) => ({
-        content: {
-          ...state.content,
-          events: state.content.events.filter(e => e.id !== id)
-        }
-      })),
+      setServerContent: (serverContent) =>
+        set((state) => ({ content: { ...state.content, ...serverContent } })),
+      updateContent: (newContent) =>
+        set((state) => {
+          const next = { ...state.content, ...newContent };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      addStaff: (staff) =>
+        set((state) => {
+          const next = { ...state.content, staff: [...state.content.staff, staff] };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      updateStaff: (id, updatedStaff) =>
+        set((state) => {
+          const next = {
+            ...state.content,
+            staff: state.content.staff.map((s) => (s.id === id ? { ...s, ...updatedStaff } : s)),
+          };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      deleteStaff: (id) =>
+        set((state) => {
+          const next = {
+            ...state.content,
+            staff: state.content.staff.filter((s) => s.id !== id),
+          };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      addEvent: (event) =>
+        set((state) => {
+          const next = { ...state.content, events: [...state.content.events, event] };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      updateEvent: (id, updatedEvent) =>
+        set((state) => {
+          const next = {
+            ...state.content,
+            events: state.content.events.map((e) => (e.id === id ? { ...e, ...updatedEvent } : e)),
+          };
+          void persistToServer(next);
+          return { content: next };
+        }),
+      deleteEvent: (id) =>
+        set((state) => {
+          const next = {
+            ...state.content,
+            events: state.content.events.filter((e) => e.id !== id),
+          };
+          void persistToServer(next);
+          return { content: next };
+        }),
     }),
     {
       name: 'cdes-storage',
