@@ -1,4 +1,5 @@
 @echo off
+setlocal enabledelayedexpansion
 :: TSU CDES - Git Auto-Sync & Deploy Tool
 cd /d "%~dp0"
 
@@ -62,7 +63,7 @@ if %errorlevel% equ 0 (
     echo.
     echo [WARNING] Normal push was rejected ^(remote has older commits^).
     set /p "FORCE_CONFIRM=Force push local build to main? (y/N): "
-    if /i "%FORCE_CONFIRM%"=="y" (
+    if /i "!FORCE_CONFIRM!"=="y" (
         git push -u origin main --force
         if %errorlevel% equ 0 (
             echo.
