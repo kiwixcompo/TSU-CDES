@@ -1,0 +1,11 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/tsuniver/cdes.tsuniversity.edu.ng
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/rm -rf $DEPLOYPATH/_next $DEPLOYPATH/admin $DEPLOYPATH/events $DEPLOYPATH/404
+    - /bin/cp -R index.html 404.html git-webhook.php _next admin events $DEPLOYPATH/
+    - /bin/cp -R 404 $DEPLOYPATH/ 2>/dev/null || true
+    - /bin/cp -R index.txt $DEPLOYPATH/ 2>/dev/null || true
+    - /bin/find $DEPLOYPATH -type d -exec chmod 755 {} \;
+    - /bin/find $DEPLOYPATH -type f -exec chmod 644 {} \;
