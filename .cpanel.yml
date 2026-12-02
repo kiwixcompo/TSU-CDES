@@ -3,9 +3,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/tsuniver/cdes.tsuniversity.ng/
     - /bin/cp -fR * $DEPLOYPATH
-    - /bin/rm -rf $DEPLOYPATH/.git
-    - /bin/rm -f $DEPLOYPATH/.cpanel.yml
-    - /bin/rm -f $DEPLOYPATH/deploy.bat $DEPLOYPATH/sync.bat
-    - /bin/rm -f $DEPLOYPATH/git-webhook.php
-    - /bin/rm -rf $DEPLOYPATH/app $DEPLOYPATH/components $DEPLOYPATH/hooks $DEPLOYPATH/lib $DEPLOYPATH/scripts
-    - /bin/rm -f $DEPLOYPATH/package.json $DEPLOYPATH/package-lock.json $DEPLOYPATH/tsconfig.json $DEPLOYPATH/next.config.ts $DEPLOYPATH/postcss.config.mjs $DEPLOYPATH/eslint.config.mjs $DEPLOYPATH/next-env.d.ts $DEPLOYPATH/metadata.json $DEPLOYPATH/README.md
+    - /bin/cp -f .htaccess $DEPLOYPATH 2>/dev/null || true
+    - /bin/rm -rf $DEPLOYPATH/.git $DEPLOYPATH/bkp
+    - /bin/rm -f $DEPLOYPATH/.cpanel.yml $DEPLOYPATH/sync.bat $DEPLOYPATH/git-webhook.php $DEPLOYPATH/README.md $DEPLOYPATH/.env.example

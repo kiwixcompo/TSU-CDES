@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-:: TSU CDES - Git Auto-Sync & Deploy Tool
+:: TSU CDES - Pure PHP Git Auto-Sync & Deploy Tool (No Node.js required)
 cd /d "%~dp0"
 
 echo ==============================================
@@ -15,16 +15,6 @@ if %errorlevel% neq 0 (
     pause
     exit /b 1
 )
-
-:: Build static site for cPanel (no Node needed on server)
-echo [INFO] Building static site for cPanel...
-call npm run build:cpanel
-if %errorlevel% neq 0 (
-    echo [ERROR] Static build failed. Aborting push.
-    pause
-    exit /b 1
-)
-echo.
 
 :: Check if repository directory is initialized
 if not exist ".git" (
@@ -58,7 +48,7 @@ if %errorlevel% equ 0 (
     echo [SUCCESS] Your work has been pushed to GitHub successfully!
     echo ==============================================
     echo.
-    echo [INFO] Now click "Update from Remote" and "Deploy HEAD Commit" in cPanel Git Version Control.
+    echo [INFO] Now click "Update from Remote" and "Deploy HEAD Commit" in cPanel Git Version Control, or sync via App Sync Hub.
 ) else (
     echo.
     echo [WARNING] Normal push was rejected ^(remote has older commits^).
@@ -70,8 +60,6 @@ if %errorlevel% equ 0 (
             echo ==============================================
             echo [SUCCESS] Force pushed to GitHub successfully!
             echo ==============================================
-            echo.
-            echo [INFO] Now click "Update from Remote" and "Deploy HEAD Commit" in cPanel Git Version Control.
         ) else (
             echo [ERROR] Force push failed. Check internet access and GitHub authorization.
         )

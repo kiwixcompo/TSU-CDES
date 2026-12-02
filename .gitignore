@@ -1,8 +1,6 @@
-node_modules/
-.next/
 bkp/
 data/
-coverage/
+uploads/
 .DS_Store
 *.log
 .env*
